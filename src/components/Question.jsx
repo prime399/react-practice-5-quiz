@@ -2,7 +2,6 @@ import Options from "./Options";
 
 export default function Question({
   question,
-  dispatch,
   answer,
   points,
   maxPossiblePoints,
@@ -31,7 +30,7 @@ export default function Question({
       <p className="text-center font-bold text-sm">
         {QuestionIndex + 1}/{numQue}
       </p>
-      <Options question={question} dispatch={dispatch} answer={answer} />
+      <Options question={question} answer={answer} />
     </div>
   );
 }

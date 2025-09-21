@@ -1,8 +1,11 @@
 import React, { useEffect } from "react";
+import { useDispatch } from "react-redux";
+import { tick } from "../store/quizSlice";
 
-export default function Timer({ dispatch, secondsRemaining }) {
+export default function Timer({ secondsRemaining }) {
+  const dispatch = useDispatch();
   useEffect(() => {
-    const id = setInterval(() => dispatch({ type: "tick" }), 1000);
+    const id = setInterval(() => dispatch(tick()), 1000);
 
     return () => clearInterval(id);
   }, [dispatch]);

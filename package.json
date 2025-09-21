@@ -11,10 +11,14 @@
     "server": "pnpm json-server -p 8000 'src/data/question.json'"
   },
   "dependencies": {
+    "@reduxjs/toolkit": "^2.9.0",
+    "@tanstack/react-query": "^5.89.0",
+    "axios": "^1.12.2",
     "framer-motion": "^12.23.12",
     "json-server": "1.0.0-beta.3",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "react-redux": "^9.2.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.30.1",

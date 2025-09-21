@@ -1,6 +1,9 @@
 import React from "react";
+import { useDispatch } from "react-redux";
+import { start } from "../store/quizSlice";
 
-export default function StartScreen({ numQue, dispatch }) {
+export default function StartScreen({ numQue }) {
+  const dispatch = useDispatch();
   return (
     <div className="flex flex-col items-center justify-center w-full py-16">
       <div className="text-center space-y-12 max-w-2xl mx-auto px-6">
@@ -20,7 +23,7 @@ export default function StartScreen({ numQue, dispatch }) {
             className={
               "bg-white text-slate-900 rounded-2xl px-12 py-5 text-xl font-semibold hover:bg-gray-100 hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-white/20 border-2 border-transparent hover:border-white/20"
             }
-            onClick={() => dispatch({ type: "start" })}
+            onClick={() => dispatch(start())}
           >
             Let's Start
           </button>

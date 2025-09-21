@@ -1,6 +1,9 @@
 import React from "react";
+import { useDispatch } from "react-redux";
+import { newAnswer } from "../store/quizSlice";
 
-export default function Options({ question, dispatch, answer }) {
+export default function Options({ question, answer }) {
+  const dispatch = useDispatch();
   return (
     <div className="grid grid-cols-2 gap-1">
       {question.options.map((option, i) => (
@@ -18,7 +21,7 @@ export default function Options({ question, dispatch, answer }) {
       }
     `}
           onClick={() => {
-            if (answer === null) dispatch({ type: "newAnswer", payload: i });
+            if (answer === null) dispatch(newAnswer(i));
           }}
           disabled={answer !== null}
         >

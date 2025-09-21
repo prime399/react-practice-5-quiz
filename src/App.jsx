@@ -1,95 +1,44 @@
-import { useEffect, useReducer } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { useQuery } from "@tanstack/react-query";
+import axios from "./api/axios";
+import { dataReceived, dataFailed } from "./store/quizSlice";
 import "./App.css";
 import Header from "./components/Header";
 import Main from "./components/Main";
 import Loader from "./components/Loader";
+import Error from "./components/Error";
 import StartScreen from "./components/StartScreen";
 import Question from "./components/Question";
 import NextButton from "./components/NextButton";
 import PrevQuestion from "./components/PrevQuestion";
 import FinishScr from "./components/FinishScr";
 import Timer from "./components/Timer";
-
-const initialState = {
-  questions: [],
-  //"loading", "error", "active", "finished", "ready"
-  status: "loading",
-  QuestionIndex: 0,
-  answer: null,
-  points: 0,
-  secondsRemaining: 200,
-};
-
-function reducer(state, action) {
-  switch (action.type) {
-    case "dataReceived":
-      // console.log(`State: ${state}, action: ${action}`);
-      return { ...state, questions: action.payload, status: "ready" };
-
-    case "dataFailed":
-      return { ...state, status: "error" };
-
-    case "start":
-      // console.log(`question: ${state.questions[0].question}`);
-      return { ...state, status: "start" };
-
-    case "newAnswer": {
-      const question = state.questions[state.QuestionIndex];
-      return {
-        ...state,
-        answer: action.payload,
-        points:
-          //Here "action.payload" is coming from state var from dispatcher fun and gets compared to
-          action.payload === question.correctOption
-            ? state.points + question.points
-            : state.points,
-      };
-    }
-    case "nextQuestion":
-      return { ...state, QuestionIndex: state.QuestionIndex++, answer: null };
-
-    case "prevQuestion":
-      return { ...state, QuestionIndex: state.QuestionIndex-- };
-    case "finish":
-      return { ...state, status: "finished" };
-    case "tick":
-      return {
-        ...state,
-        secondsRemaining: state.secondsRemaining - 1,
-        status: state.secondsRemaining === 0 ? "finished" : state.status,
-      };
-    default:
-      throw new Error("Unknown Event Received!");
-  }
-}
+import Login from "./components/Login";
 
 function App() {
-  const [state, dispatch] = useReducer(reducer, initialState);
-
+  const dispatch = useDispatch();
   const { questions, status, QuestionIndex, answer, points, secondsRemaining } =
-    state;
+    useSelector((state) => state.quiz);
+  const { isAuthenticated } = useSelector((state) => state.user);
+
+  const { isLoading, isError } = useQuery({
+    queryKey: ["questions"],
+    queryFn: async () => {
+      const response = await axios.get("/questions");
+      dispatch(dataReceived(response.data));
+      return response.data;
+    },
+    onError: () => {
+      dispatch(dataFailed());
+    },
+    enabled: isAuthenticated, // Only fetch data if authenticated
+  });
 
   const numQue = questions.length;
   const maxPossiblePoints = questions.reduce(
     (pre, curr) => pre + curr.points,
     0
   );
-
-  useEffect(() => {
-    try {
-      async function getQuestion() {
-        const response = await fetch("http://localhost:8000/questions");
-        const questions = await response.json();
-        console.log(questions);
-        dispatch({ type: "dataReceived", payload: questions });
-      }
-
-      getQuestion();
-    } catch (err) {
-      dispatch({ type: "dataFailed" });
-      console.error(err);
-    }
-  }, []);
 
   return (
     <div
@@ -100,43 +49,40 @@ function App() {
       <Header />
       <Main>
         <div className="text-center sm:py-12">
-          {status == "loading" && <Loader />}
-          {status == "dataFailed" && <Error />}
-          {status == "ready" && (
-            <StartScreen numQue={numQue} dispatch={dispatch} />
-          )}
-          {status == "start" && (
+          {!isAuthenticated ? (
+            <Login />
+          ) : (
             <>
-              <Question
-                question={questions[QuestionIndex]}
-                dispatch={dispatch}
-                answer={answer}
-                points={points}
-                maxPossiblePoints={maxPossiblePoints}
-                QuestionIndex={QuestionIndex}
-                numQue={numQue}
-              />
-              <NextButton
-                dispatch={dispatch}
-                answer={answer}
-                QuestionIndex={QuestionIndex}
-                numQue={numQue}
-              />
+              {isLoading && <Loader />}
+              {isError && <Error />}
+              {status === "ready" && <StartScreen numQue={numQue} />}
+              {status === "start" && (
+                <>
+                  <Question
+                    question={questions[QuestionIndex]}
+                    answer={answer}
+                    points={points}
+                    maxPossiblePoints={maxPossiblePoints}
+                    QuestionIndex={QuestionIndex}
+                    numQue={numQue}
+                  />
+                  <NextButton
+                    answer={answer}
+                    QuestionIndex={QuestionIndex}
+                    numQue={numQue}
+                  />
 
-              {QuestionIndex >= 1 && (
-                <PrevQuestion
-                  dispatch={dispatch}
-                  QuestionIndex={QuestionIndex}
-                />
+                  {QuestionIndex >= 1 && <PrevQuestion QuestionIndex={QuestionIndex} />}
+
+                  <Timer secondsRemaining={secondsRemaining} />
+                </>
               )}
 
-              <Timer dispatch={dispatch} secondsRemaining={secondsRemaining} />
-            </>
-          )}
-
-          {status === "finished" && (
-            <>
-              <FinishScr />
+              {status === "finished" && (
+                <>
+                  <FinishScr />
+                </>
+              )}
             </>
           )}
         </div>

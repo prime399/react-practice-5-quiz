@@ -1,9 +1,8 @@
-export default function NextButton({
-  dispatch,
-  answer,
-  QuestionIndex,
-  numQue,
-}) {
+import { useDispatch } from "react-redux";
+import { nextQuestion, finish } from "../store/quizSlice";
+
+export default function NextButton({ answer, QuestionIndex, numQue }) {
+  const dispatch = useDispatch();
   if (answer === null) return null;
 
   if (QuestionIndex < numQue - 1) {
@@ -11,7 +10,7 @@ export default function NextButton({
       <div className="ive">
         <button
           className="bg-purple-700 border-2 border-amber-100 cursor-pointer fixed right-20 bottom-10 rounded-3xl py-1 px-2"
-          onClick={() => dispatch({ type: "nextQuestion" })}
+          onClick={() => dispatch(nextQuestion())}
         >
           Next
         </button>
@@ -24,7 +23,7 @@ export default function NextButton({
       <div className="ive">
         <button
           className="bg-green-600 border-2 border-amber-100 cursor-pointer fixed right-20 bottom-10 rounded-3xl py-1 px-2"
-          onClick={() => dispatch({ type: "finish" })}
+          onClick={() => dispatch(finish())}
         >
           Finish
         </button>
